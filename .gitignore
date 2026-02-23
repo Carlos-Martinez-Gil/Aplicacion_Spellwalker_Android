@@ -1,0 +1,14 @@
+# Build artifacts
+.gradle/
+build/
+app/build/
+.idea/
+
+# Local configuration
+local.properties
+
+# Secrets
+.DS_Store
+
+# Kotlin
+.kotlin/

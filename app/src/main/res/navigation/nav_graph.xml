@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/loginFragment">
+
+    <fragment
+        android:id="@+id/loginFragment"
+        android:name="com.example.proyecto_spellwalker.fragments.LoginFragment"
+        android:label="LoginFragment"
+        tools:layout="@layout/fragment_login">
+        <action
+            android:id="@+id/action_loginFragment_to_tabFragment"
+            app:destination="@id/tabFragment"
+            app:popUpTo="@id/nav_graph"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/tabFragment"
+        android:name="com.example.proyecto_spellwalker.fragments.TabFragment"
+        android:label="Personajes Guardados"
+        tools:layout="@layout/fragment_tab">
+        <action
+            android:id="@+id/action_tabFragment_to_characterDetailFragment"
+            app:destination="@id/characterDetailFragment" />
+    </fragment>
+
+
+
+    <fragment
+        android:id="@+id/spellListFragment"
+        android:name="com.example.proyecto_spellwalker.fragments.SpellListFragment"
+        android:label="Lista de Spells"
+        tools:layout="@layout/fragment_spell_list">
+        <action
+            android:id="@+id/action_spellListFragment_to_spellDetailFragment"
+            app:destination="@id/spellDetailFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/spellDetailFragment"
+        android:name="com.example.proyecto_spellwalker.fragments.SpellDetailFragment"
+        android:label="Detalles del Spell"
+        tools:layout="@layout/fragment_spell_detail">
+        <argument
+            android:name="spellId"
+            app:argType="integer" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/characterDetailFragment"
+        android:name="com.example.proyecto_spellwalker.fragments.CharacterDetailFragment"
+        android:label="Detalles del Personaje"
+        tools:layout="@layout/fragment_character_detail">
+        <argument
+            android:name="characterId"
+            app:argType="integer" />
+        <action
+            android:id="@+id/action_characterDetailFragment_to_spellDetailFragment"
+            app:destination="@id/spellDetailFragment" />
+    </fragment>
+</navigation>
