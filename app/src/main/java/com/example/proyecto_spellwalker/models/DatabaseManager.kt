@@ -13,6 +13,8 @@ object DatabaseManager {
     private const val TURSO_URL = "https://spellwalker-joseju-dr.aws-eu-west-1.turso.io/v2/pipeline"
     private const val TOKEN = "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicm8iLCJpYXQiOjE3Njk1MTczNjAsImlkIjoiMmM1MzMyNDctMjFhMy00MGVjLTk5ODAtNjMxMzgxNzg0ZTUzIiwicmlkIjoiZjNlMDNjNDktMDVjOC00OGQ3LWFkMTItZTEwNTc5MGI3NDlmIn0.3GqzxoEvCQ2rkltGa1m4CCNLCsAM2pQuIkwAGkFA8S66laAftY_qV4P801oYjWBNEo4NMTccd7JkyKK-NncOBQ"
 
+    var loggedInUser: String? = null
+
     private suspend fun executeRestQuery(sqlString: String): JSONArray? = withContext(Dispatchers.IO) {
         var resultadoJson: JSONArray? = null
         try {
@@ -84,6 +86,13 @@ object DatabaseManager {
         return Spell(id, nombre, costeAP, costeMana, tipo, velocidad, legendario, escuela)
     }
 
+    private fun leerCampana(fila: JSONArray): Campaign {
+        val id = fila.getJSONObject(0).optInt("value", 0)
+        val nombre = fila.getJSONObject(1).optString("value", "Unknown")
+        val descripcion = fila.getJSONObject(2).optString("value", "")
+        return Campaign(id, nombre, descripcion)
+    }
+
     private const val SQL_PERSONAJES = "SELECT P.PERSONAJE_ID, P.NOMBRE_PERSONAJE, C.NOMBRE, E.NOMBRE FROM PERSONAJE " +
             "P JOIN CAMPANA C ON P.ID_CAMPANA = C.ID_CAMPANA LEFT JOIN PERSONAJE_ESCUELAS PE ON " +
             "P.PERSONAJE_ID = PE.ID_PERSONAJE LEFT JOIN ESCUELAS E ON PE.ID_ESCUELA = E.ID_ESCUELAS"
@@ -147,6 +156,59 @@ object DatabaseManager {
         return lista
     }
 
+    suspend fun fetchUserCharactersBySpell(spellId: Int): List<Character> {
+        val user = loggedInUser ?: return emptyList()
+        val sql = SQL_PERSONAJES + " JOIN PERSONAJE_SPELLS PS ON P.PERSONAJE_ID = PS.ID_PERS " +
+                "WHERE PS.ID_SPELL = $spellId AND P.PERSONAJE_PERFIL = '$user'"
+        val lista = mutableListOf<Character>()
+        val filas = executeRestQuery(sql) ?: return emptyList()
+        try {
+            for (i in 0 until filas.length()) {
+                lista.add(leerPersonaje(filas.getJSONArray(i)))
+            }
+        } catch (e: Exception) { }
+        return lista
+    }
+
+    suspend fun fetchUserCampaigns(): List<Campaign> {
+        val user = loggedInUser ?: return emptyList()
+        val sql = "SELECT C.ID_CAMPANA, C.NOMBRE, C.DESCRIPCION FROM CAMPANA C " +
+                "JOIN PERFIL_CAMPANA PC ON C.ID_CAMPANA = PC.ID_CAMPANA " +
+                "WHERE PC.NOMBRE_USUARIO = '$user'"
+        val lista = mutableListOf<Campaign>()
+        val filas = executeRestQuery(sql) ?: return emptyList()
+        try {
+            for (i in 0 until filas.length()) {
+                lista.add(leerCampana(filas.getJSONArray(i)))
+            }
+        } catch (e: Exception) { }
+        return lista
+    }
+
+    suspend fun fetchUserCharactersByCampaign(campaignId: Int): List<Character> {
+        val user = loggedInUser ?: return emptyList()
+        val sql = SQL_PERSONAJES + " WHERE P.ID_CAMPANA = $campaignId AND P.PERSONAJE_PERFIL = '$user'"
+        val lista = mutableListOf<Character>()
+        val filas = executeRestQuery(sql) ?: return emptyList()
+        try {
+            for (i in 0 until filas.length()) {
+                lista.add(leerPersonaje(filas.getJSONArray(i)))
+            }
+        } catch (e: Exception) { }
+        return lista
+    }
+
+    suspend fun fetchCampaignById(idBuscado: Int): Campaign? {
+        val sql = "SELECT ID_CAMPANA, NOMBRE, DESCRIPCION FROM CAMPANA WHERE ID_CAMPANA = $idBuscado"
+        val filas = executeRestQuery(sql) ?: return null
+        try {
+            if (filas.length() > 0) {
+                return leerCampana(filas.getJSONArray(0))
+            }
+        } catch (e: Exception) { }
+        return null
+    }
+
     private fun generarHash(usuario: String, password: String): String {
         val md = MessageDigest.getInstance("SHA-1")
         val entrada = usuario + password
@@ -159,6 +221,7 @@ object DatabaseManager {
         val consultaSql = "SELECT NOMBRE_USUARIO FROM PERFIL WHERE NOMBRE_USUARIO = '$usuario' AND CONTRASENYA = '$hash'"
         val filas = executeRestQuery(consultaSql)
         if (filas != null && filas.length() > 0) {
+            loggedInUser = usuario
             return true
         }
         return false

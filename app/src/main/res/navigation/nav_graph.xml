@@ -25,6 +25,9 @@
         <action
             android:id="@+id/action_tabFragment_to_characterDetailFragment"
             app:destination="@id/characterDetailFragment" />
+        <action
+            android:id="@+id/action_tabFragment_to_campaignDetailFragment"
+            app:destination="@id/campaignDetailFragment" />
     </fragment>
 
 
@@ -60,5 +63,18 @@
         <action
             android:id="@+id/action_characterDetailFragment_to_spellDetailFragment"
             app:destination="@id/spellDetailFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/campaignDetailFragment"
+        android:name="com.example.proyecto_spellwalker.fragments.CampaignDetailFragment"
+        android:label="@string/campaign_detail_title"
+        tools:layout="@layout/fragment_campaign_detail">
+        <argument
+            android:name="campaignId"
+            app:argType="integer" />
+        <action
+            android:id="@+id/action_campaignDetailFragment_to_characterDetailFragment"
+            app:destination="@id/characterDetailFragment" />
     </fragment>
 </navigation>

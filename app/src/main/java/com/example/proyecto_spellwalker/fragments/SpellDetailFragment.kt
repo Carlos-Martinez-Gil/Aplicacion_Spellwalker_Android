@@ -60,6 +60,14 @@ class SpellDetailFragment : Fragment() {
                 
                 val texto6 = getString(R.string.spell_school) + " " + s.escuela
                 binding.tvEscuela.text = texto6
+
+                val personajes = DatabaseManager.fetchUserCharactersBySpell(id)
+                if (personajes.isNotEmpty()) {
+                    val nombres = personajes.joinToString("\n") { it.name }
+                    binding.tvCharactersList.text = nombres
+                } else {
+                    binding.tvCharactersList.text = getString(R.string.spell_learned_none)
+                }
             }
         }
     }

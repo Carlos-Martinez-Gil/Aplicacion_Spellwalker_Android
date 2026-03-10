@@ -75,6 +75,8 @@ class TabFragment : Fragment() {
                 t.text = getString(R.string.tab_list)
             } else if (p == 1) {
                 t.text = getString(R.string.tab_favorites)
+            } else if (p == 2) {
+                t.text = getString(R.string.tab_campaigns)
             } else {
                 t.text = ""
             }

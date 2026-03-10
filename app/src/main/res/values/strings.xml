@@ -41,4 +41,9 @@
     <string name="spell_speed">Velocidad:</string>
     <string name="spell_legendary">Legendario:</string>
     <string name="spell_school">Escuela:</string>
+    <string name="spell_learned_by">Aprendido por:</string>
+    <string name="spell_learned_none">Ningún personaje tuyo conoce este hechizo</string>
+    <string name="tab_campaigns">Campañas</string>
+    <string name="campaign_detail_title">Detalle de la Campaña</string>
+    <string name="campaign_characters_title">Tus personajes en esta campaña:</string>
 </resources>
